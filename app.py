@@ -5,14 +5,14 @@ import re
 from pathlib import Path
 from deep_translator import MyMemoryTranslator
 
-# Configuración de la aplicación
+
 st.set_page_config(
     page_title="Analizador de Sentimientos",
-    page_icon="🤖",
+    page_icon="👑",
     layout="centered"
 )
 
-# Cargar el modelo entrenado
+
 @st.cache_resource
 def cargar_modelo():
     ruta = Path(__file__).parent
@@ -26,7 +26,7 @@ except Exception as error:
     st.error(f"Error al cargar el modelo: {error}")
     st.stop()
 
-# Traducir del español al inglés
+
 @st.cache_data(show_spinner=False)
 def traducir_texto(texto):
     return MyMemoryTranslator(
@@ -34,7 +34,7 @@ def traducir_texto(texto):
         target="en-GB"
     ).translate(texto)
 
-# Limpiar el texto
+
 def limpiar_texto(texto):
     texto = texto.lower()
     texto = re.sub(r"<[^>]+>", " ", texto)
@@ -42,8 +42,8 @@ def limpiar_texto(texto):
     texto = re.sub(r"\s+", " ", texto)
     return texto.strip()
 
-# Encabezado
-st.title("🤖 Analizador de Sentimientos")
+
+st.title("👑 Analizador de Sentimientos ❤️")
 
 st.write(
     "Escribe una reseña o comentario para identificar "
@@ -52,7 +52,7 @@ st.write(
 
 st.divider()
 
-# Cuadro de texto
+
 comentario = st.text_area(
     "Escribe tu comentario:",
     placeholder="Ejemplo: El producto es excelente",
@@ -60,7 +60,7 @@ comentario = st.text_area(
     max_chars=400
 )
 
-# Botón de análisis
+
 if st.button(
     "Analizar Sentimiento",
     type="primary",
