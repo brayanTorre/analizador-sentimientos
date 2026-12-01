@@ -3,12 +3,12 @@ import streamlit as st
 import joblib
 import re
 from pathlib import Path
-from deep_translator import GoogleTranslator
+from deep_translator import MyMemoryTranslator
 
-# Configuración de la página
+# Configuración de la aplicación
 st.set_page_config(
     page_title="Analizador de Sentimientos",
-    page_icon="",
+    page_icon="🤖",
     layout="centered"
 )
 
@@ -26,7 +26,15 @@ except Exception as error:
     st.error(f"Error al cargar el modelo: {error}")
     st.stop()
 
-# Función para limpiar el texto
+# Traducir del español al inglés
+@st.cache_data(show_spinner=False)
+def traducir_texto(texto):
+    return MyMemoryTranslator(
+        source="es-ES",
+        target="en-GB"
+    ).translate(texto)
+
+# Limpiar el texto
 def limpiar_texto(texto):
     texto = texto.lower()
     texto = re.sub(r"<[^>]+>", " ", texto)
@@ -38,8 +46,8 @@ def limpiar_texto(texto):
 st.title("🤖 Analizador de Sentimientos")
 
 st.write(
-    "Escribe una reseña o comentario para "
-    "identificar si es positivo, negativo o neutral."
+    "Escribe una reseña o comentario para identificar "
+    "si es positivo, negativo o neutral."
 )
 
 st.divider()
@@ -48,10 +56,11 @@ st.divider()
 comentario = st.text_area(
     "Escribe tu comentario:",
     placeholder="Ejemplo: El producto es excelente",
-    height=150
+    height=150,
+    max_chars=400
 )
 
-# Botón para analizar
+# Botón de análisis
 if st.button(
     "Analizar Sentimiento",
     type="primary",
@@ -65,36 +74,31 @@ if st.button(
         try:
             with st.spinner("Analizando comentario..."):
 
-                # Traducir el comentario al inglés
-                traduccion = GoogleTranslator(
-                    source="auto",
-                    target="en"
-                ).translate(comentario)
+                traduccion = traducir_texto(comentario)
 
-                # Limpiar el comentario
+                if not traduccion:
+                    raise ValueError("No se obtuvo una traducción.")
+
                 texto = limpiar_texto(traduccion)
 
-                # Realizar la predicción
                 sentimiento = modelo.predict([texto])[0]
 
                 probabilidades = modelo.predict_proba(
                     [texto]
                 )[0]
 
-                confianza = float(
-                    probabilidades.max()
-                )
+                confianza = float(probabilidades.max())
 
             st.subheader("Resultado del análisis")
 
             if sentimiento == "Positivo":
-                st.success(" Sentimiento: Positivo")
+                st.success("😊 Sentimiento: Positivo")
 
             elif sentimiento == "Negativo":
-                st.error(" Sentimiento: Negativo")
+                st.error("😞 Sentimiento: Negativo")
 
             else:
-                st.warning(" Sentimiento: Neutral")
+                st.warning("😐 Sentimiento: Neutral")
 
             st.metric(
                 "Confianza del modelo",
@@ -103,7 +107,10 @@ if st.button(
 
             st.progress(confianza)
 
-            with st.expander("Ver probabilidades"):
+            with st.expander("Ver detalles del análisis"):
+
+                st.write("Traducción:", traduccion)
+
                 for clase, probabilidad in zip(
                     modelo.classes_,
                     probabilidades
@@ -120,9 +127,7 @@ if st.button(
 
 st.divider()
 
-st.caption(
-    "Proyecto de Computación en la Nube"
-)
+st.caption("Proyecto de Computación en la Nube")
 
 st.caption(
     "Desarrollado con Python, Scikit-Learn y Streamlit"
