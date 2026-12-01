@@ -52,11 +52,11 @@ El modelo fue evaluado mediante la exactitud y la matriz de confusión.
 ## Evidencias
 
 ### Evaluación del modelo en Google Colab
-
+captura_colab.png
 
 
 ### Aplicación funcionando en Streamlit
-
+Captura_streamlit.png
 
 ## Conclusión
 
